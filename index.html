@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PRITAM HERE — VIP Gaming Store</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --card: #121622;
+      --card2: #181e2e;
+      --line: #273049;
+      --txt: #f3f6ff;
+      --muted: #9aa6c4;
+      --accent: #e11d48;
+      --accent2: #22c55e;
+      --gold: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--txt);
+      padding-bottom: 48px;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 14px; }
+    .hero {
+      background: linear-gradient(135deg, #1b1126, #111827);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .hero-top { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .brand { font-size: 22px; font-weight: 800; letter-spacing: 0.5px; }
+    .badge { background: rgba(225,29,72,.18); color: #fda4af; border: 1px solid rgba(225,29,72,.45); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .sub { color: var(--muted); font-size: 13px; margin-top: 6px; }
+    .meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; font-size: 12px; }
+    .pill { background: var(--card2); border: 1px solid var(--line); padding: 6px 10px; border-radius: 10px; }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+    .tab {
+      background: var(--card); color: var(--muted); border: 1px solid var(--line);
+      padding: 9px 13px; border-radius: 12px; font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap;
+    }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+      padding: 14px; margin-bottom: 10px;
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .title { font-weight: 700; font-size: 15px; }
+    .price { color: #4ade80; font-weight: 800; font-size: 15px; }
+    .btn {
+      background: var(--accent); color: #fff; border: none; border-radius: 10px;
+      padding: 9px 13px; font-weight: 700; cursor: pointer; font-size: 13px;
+    }
+    .btn.green { background: var(--accent2); color: #06130a; }
+    .btn.ghost { background: var(--card2); color: var(--txt); border: 1px solid var(--line); }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
+      background: #0d111a; color: var(--txt); margin-top: 8px; font-size: 14px;
+    }
+    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,.75);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      padding: 16px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto;
+    }
+    .qr { display: block; margin: 10px auto; border-radius: 12px; background: #fff; padding: 6px; }
+    .timer { text-align: center; color: var(--gold); font-weight: 800; margin: 8px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="brand">PRITAM HERE</div>
+          <div class="sub">VIP Gaming Store, Sensi Plans, Secret Vault & Admin Panel</div>
+        </div>
+        <div class="badge">LIVE HUB</div>
+      </div>
+      <div class="meta">
+        <div class="pill" id="userPill">User: Guest</div>
+        <div class="pill" id="freqPill">Freq: 120Hz</div>
+        <button class="btn ghost" style="padding:5px 10px;font-size:12px" onclick="openLoginModal()">Login / Edit</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="plans" onclick="switchTab('plans')">Plans & Vault</button>
+      <button class="tab" data-tab="diamonds" onclick="switchTab('diamonds')">Diamonds</button>
+      <button class="tab" data-tab="free" onclick="switchTab('free')">Free Sensi</button>
+      <button class="tab" data-tab="root" onclick="switchTab('root')">Root Panel Free</button>
+      <button class="tab" data-tab="admin" onclick="switchTab('admin')">Admin</button>
+    </div>
+
+    <section id="tab-plans"></section>
+    <section id="tab-diamonds" class="hidden"></section>
+    <section id="tab-free" class="hidden"></section>
+    <section id="tab-root" class="hidden"></section>
+    <section id="tab-admin" class="hidden"></section>
+  </div>
+
+  <!-- Login Modal -->
+  <div class="modal-bg" id="loginModal">
+    <div class="modal">
+      <div class="row">
+        <div class="title">PRITAM HERE — Login / Register</div>
+        <button class="btn ghost" onclick="closeModal('loginModal')">X</button>
+      </div>
+      <form onsubmit="saveUser(event)">
+        <input id="uName" placeholder="Full Name" required />
+        <input id="uPhone" placeholder="Mobile Number" required />
+        <input id="uUid" placeholder="Free Fire UID (8-12 digits)" required />
+        <textarea id="uNote" rows="2" placeholder="Optional Note"></textarea>
+        <div class="row" style="margin-top:12px">
+          <button class="btn green" type="submit">Save & Continue</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div class="modal-bg" id="payModal">
+    <div class="modal">
+      <div class="row">
+        <div class="title" id="payTitle">UPI Checkout</div>
+        <button class="btn ghost" onclick="closeModal('payModal')">X</button>
+      </div>
+      <div class="sub" id="paySub"></div>
+      <img id="payQr" class="qr" width="210" height="210" alt="UPI QR" />
+      <div class="timer" id="payTimer">04:00</div>
+      <input id="utrInput" placeholder="Enter 12-Digit UTR or Unlock Key (VIPUNLOCK)" />
+      <div class="row" style="margin-top:10px">
+        <button class="btn green" onclick="submitUtr()">Verify & Record Order</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const UPI_ID = "91044745902@ybl";
+    const PLANS = [
+      { id: "p25", title: "Starter One-Tap Sensi", price: 25, gen: 194, dpi: "440" },
+      { id: "p99", title: "VIP Pro Headshot Pack", price: 99, gen: 198, dpi: "538" },
+      { id: "p350", title: "Immortal Legend Full VIP", price: 350, gen: 200, dpi: "640" },
+      { id: "p650", title: "Ultimate Secret Vault (43 Files)", price: 650, gen: 200, dpi: "650+" }
+    ];
+    const DIAMONDS = [
+      { id: "d100", title: "100 + 10 Bonus Diamonds", price: 80 },
+      { id: "d310", title: "310 + 31 Bonus Diamonds", price: 240 },
+      { id: "d520", title: "520 + 52 Bonus Diamonds", price: 400 },
+      { id: "d1060", title: "1060 + 106 Bonus Diamonds", price: 800 }
+    ];
+    const FREE_PRESETS = {
+      "2GB": { gen: 193, red: 189, dpi: "375" },
+      "4GB": { gen: 197, red: 193, dpi: "428" },
+      "8GB": { gen: 199, red: 197, dpi: "538" },
+      "12GB": { gen: 200, red: 199, dpi: "602" }
+    };
+
+    const state = {
+      user: JSON.parse(localStorage.getItem("ph_user") || "null"),
+      freq: localStorage.getItem("ph_freq") || "120Hz",
+      orders: JSON.parse(localStorage.getItem("ph_orders") || "[]"),
+      pendingOrder: null,
+      timerId: null
+    };
+
+    function saveAll() {
+      localStorage.setItem("ph_user", JSON.stringify(state.user));
+      localStorage.setItem("ph_freq", state.freq);
+      localStorage.setItem("ph_orders", JSON.stringify(state.orders));
+      renderHeader();
+      renderAdmin();
+    }
+
+    function renderHeader() {
+      document.getElementById("userPill").textContent =
+        state.user ? `User: ${state.user.name} (${state.user.phone})` : "User: Guest";
+      document.getElementById("freqPill").textContent = `Freq: ${state.freq}`;
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+      ["plans", "diamonds", "free", "root", "admin"].forEach(id => {
+        document.getElementById("tab-" + id).classList.toggle("hidden", id !== name);
+      });
+      if (name === "admin") renderAdmin();
+    }
+
+    function openLoginModal() {
+      if (state.user) {
+        uName.value = state.user.name || "";
+        uPhone.value = state.user.phone || "";
+        uUid.value = state.user.uid || "";
+        uNote.value = state.user.note || "";
+      }
+      document.getElementById("loginModal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+      if (id === "payModal" && state.timerId) clearInterval(state.timerId);
+    }
+
+    function saveUser(e) {
+      e.preventDefault();
+      state.user = {
+        name: uName.value.trim(),
+        phone: uPhone.value.trim(),
+        uid: uUid.value.trim(),
+        note: uNote.value.trim(),
+        at: new Date().toISOString()
+      };
+      saveAll();
+      closeModal("loginModal");
+    }
+
+    function startPay(category, item) {
+      if (!state.user) return openLoginModal();
+      state.pendingOrder = {
+        id: "ORD" + Date.now().toString().slice(-6),
+        category,
+        item: item.title,
+        amount: item.price,
+        user: state.user,
+        status: "Pending",
+        utr: ""
+      };
+      const upi = encodeURIComponent(`upi://pay?pa=${UPI_ID}&pn=PRITAM%20HERE&am=${item.price}&cu=INR`);
+      document.getElementById("payTitle").textContent = `Pay ₹${item.price} — ${item.title}`;
+      document.getElementById("paySub").textContent = `UPI: ${UPI_ID} | User: ${state.user.name}`;
+      document.getElementById("payQr").src = `https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=${upi}`;
+      document.getElementById("utrInput").value = "";
+      document.getElementById("payModal").classList.add("open");
+
+      let sec = 240;
+      if (state.timerId) clearInterval(state.timerId);
+      const updateTimer = () => {
+        const m = String(Math.floor(sec / 60)).padStart(2, "0");
+        const s = String(sec % 60).padStart(2, "0");
+        document.getElementById("payTimer").textContent = `${m}:${s}`;
+        if (sec-- <= 0) clearInterval(state.timerId);
+      };
+      updateTimer();
+      state.timerId = setInterval(updateTimer, 1000);
+    }
+
+    function submitUtr() {
+      const val = document.getElementById("utrInput").value.trim().toUpperCase();
+      if (!val || !state.pendingOrder) return alert("UTR ya VIPUNLOCK daalein.");
+      state.pendingOrder.utr = val;
+      state.pendingOrder.status = (val === "VIPUNLOCK" || /^\d{12}$/.test(val)) ? "Unlocked" : "Submitted";
+      state.orders.unshift(state.pendingOrder);
+      state.pendingOrder = null;
+      saveAll();
+      closeModal("payModal");
+      alert("Order record ho gaya! Admin tab mein check kar sakte hain.");
+    }
+
+    function renderCatalog() {
+      document.getElementById("tab-plans").innerHTML = PLANS.map(p => `
+        <div class="card row">
+          <div>
+            <div class="title">${p.title}</div>
+            <div class="sub">General: ${p.gen} • DPI: ${p.dpi}</div>
+          </div>
+          <div class="row">
+            <span class="price">₹${p.price}</span>
+            <button class="btn" onclick='startPay("Plan", ${JSON.stringify(p)})'>Buy</button>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("tab-diamonds").innerHTML = DIAMONDS.map(d => `
+        <div class="card row">
+          <div>
+            <div class="title">${d.title}</div>
+            <div class="sub">UID verification required</div>
+          </div>
+          <div class="row">
+            <span class="price">₹${d.price}</span>
+            <button class="btn green" onclick='startPay("Diamond", ${JSON.stringify(d)})'>Top-Up</button>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("tab-free").innerHTML = `
+        <div class="card">
+          <div class="title">Display Frequency</div>
+          <div class="grid2" style="margin-top:8px">
+            ${["60Hz","90Hz","120Hz","144Hz"].map(f => `
+              <button class="btn ${state.freq===f?'green':'ghost'}" onclick="state.freq='${f}';saveAll();renderCatalog();">${f}</button>
+            `).join("")}
+          </div>
+        </div>
+        ${Object.entries(FREE_PRESETS).map(([ram, v]) => `
+          <div class="card">
+            <div class="title">${ram} RAM Free Sensi (${state.freq})</div>
+            <div class="sub">General: ${v.gen} • Red Dot: ${v.red} • DPI: ${v.dpi}</div>
+          </div>
+        `).join("")}
+      `;
+
+      document.getElementById("tab-root").innerHTML = `
+        <div class="card">
+          <div class="title">Root Panel Free — PRITAM HERE</div>
+          <div class="sub">Status: Free Access Active • Baseline presets & touch notes unlocked.</div>
+        </div>
+      `;
+    }
+
+    function renderAdmin() {
+      const q = (document.getElementById("admSearch")?.value || "").toLowerCase();
+      const rows = state.orders.filter(o =>
+        !q || JSON.stringify(o).toLowerCase().includes(q)
+      );
+      document.getElementById("tab-admin").innerHTML = `
+        <div class="card">
+          <div class="row">
+            <div class="title">Admin Dashboard (${state.orders.length} Orders)</div>
+            <button class="btn green" onclick="exportCsv()">Export CSV</button>
+          </div>
+          <input id="admSearch" value="${q}" oninput="renderAdmin()" placeholder="Search name, phone, UID, UTR..." />
+          <table>
+            <thead><tr><th>ID</th><th>User</th><th>Phone</th><th>Item</th><th>₹</th><th>Status</th></tr></thead>
+            <tbody>
+              ${rows.map(o => `
+                <tr>
+                  <td>${o.id}</td>
+                  <td>${o.user?.name || "-"}</td>
+                  <td>${o.user?.phone || "-"}</td>
+                  <td>${o.item}</td>
+                  <td>${o.amount}</td>
+                  <td>${o.status}</td>
+                </tr>
+              `).join("") || `<tr><td colspan="6">No orders yet.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function exportCsv() {
+      const header = ["ID,Category,Item,Amount,Status,UTR,Name,Phone,UID,Note"];
+      const lines = state.orders.map(o => [
+        o.id, o.category, o.item, o.amount, o.status, o.utr,
+        o.user?.name || "", o.user?.phone || "", o.user?.uid || "", o.user?.note || ""
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+      const blob = new Blob([header.concat(lines).join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "pritam-here-orders.csv";
+      a.click();
+    }
+
+    renderHeader();
+    renderCatalog();
+    renderAdmin();
+  </script>
+</body>
+</html>
